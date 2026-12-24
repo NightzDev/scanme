@@ -1,5 +1,7 @@
 """Tests for scanme.cli parser and flags."""
 
+import pytest
+
 from scanme.cli import build_parser
 
 
@@ -12,7 +14,6 @@ class TestParser:
         assert args.command is None
 
     def test_version_flag(self):
-        import pytest
         with pytest.raises(SystemExit) as exc:
             self.parser.parse_args(["--version"])
         assert exc.value.code == 0
@@ -145,3 +146,13 @@ class TestGlobalFlags:
     def test_no_color(self):
         args = self.parser.parse_args(["--no-color", "recon", "example.com"])
         assert args.no_color is True
+
+
+def test_socks_proxy_is_rejected(monkeypatch, capsys):
+    from scanme import cli
+
+    monkeypatch.setattr("sys.argv", ["scanme", "--proxy", "socks5://127.0.0.1:9050", "recon", "localhost"])
+    with pytest.raises(SystemExit) as exc:
+        cli.run()
+    assert exc.value.code == 2
+    assert "http://" in capsys.readouterr().err

@@ -1,157 +1,58 @@
-```
- ███████╗ ██████╗ █████╗ ███╗   ██╗███╗   ███╗███████╗
- ██╔════╝██╔════╝██╔══██╗████╗  ██║████╗ ████║██╔════╝
- ███████╗██║     ███████║██╔██╗ ██║██╔████╔██║█████╗
- ╚════██║██║     ██╔══██║██║╚██╗██║██║╚██╔╝██║██╔══╝
- ███████║╚██████╗██║  ██║██║ ╚████║██║ ╚═╝ ██║███████╗
- ╚══════╝ ╚═════╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═╝     ╚═╝╚══════╝
-```
+<img src="./assets/header.svg" width="100%" alt="scanme: recon for authorized security testing"/>
 
-**Cybersecurity Reconnaissance & Scanning Toolkit**
+[![Tests](https://github.com/NightzDev/scanme/actions/workflows/tests.yml/badge.svg)](https://github.com/NightzDev/scanme/actions/workflows/tests.yml)
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-132%20passed-brightgreen.svg)]()
+An async reconnaissance toolkit for the terminal. No API keys or accounts needed.
 
----
+**Only scan systems you own or have written permission to test.** Unauthorized scanning may be illegal. See [SECURITY.md](SECURITY.md).
 
-Async-first reconnaissance toolkit with 8 scan modules, 34+ CMS fingerprints, cyberpunk terminal UI, and full proxy/Tor support. Built for authorized pentesting and security research.
+## Install
 
-## Features
-
-| Module | Command | What it does |
-|--------|---------|-------------|
-| **Network Scan** | `netscan` | Async port scan (top 100 → full 65535), banner grabbing, service fingerprinting |
-| **Web Scan** | `webscan` | Security headers, SSL/TLS analysis, WAF detection (8 WAFs), tech fingerprint, subdomain enum + takeover check |
-| **DNS Scan** | `dnsscan` | A/AAAA/MX/NS/TXT/SOA/CNAME/SRV records, zone transfer (AXFR), subdomain bruteforce, reverse DNS |
-| **Recon** | `recon` | WHOIS lookup, reverse DNS, IP resolution |
-| **WordPress** | `wpscan` | Version detection, plugin enum (50+), user enum (REST API + author archives), theme detection, security checks |
-| **Dir Bruteforce** | `dirbust` | Async directory/file enumeration with 80+ built-in paths, custom extensions, sensitive file detection |
-| **CMS Detect** | `cmsdetect` | 34 platforms with tier-weighted scoring, cookie analysis, version extraction, mutual-exclusion logic |
-| **Full Scan** | `fullscan` | Runs all modules sequentially on one target |
-
-### CMS Detection Coverage
-
-**CMS:** WordPress, Joomla, Drupal, Ghost, PrestaShop, TYPO3, ConcreteCMS, Craft CMS, Umbraco, Kentico, SilverStripe, MediaWiki, Moodle
-**E-commerce:** Magento, Shopify, OpenCart, WooCommerce
-**Hosted:** Squarespace, Wix, Webflow
-**SSG/Frontend:** Hugo, Jekyll, Gatsby, Next.js, Nuxt.js
-**Frameworks:** Laravel, Django, Flask, Ruby on Rails, ASP.NET, Express.js, Spring
-**Forums:** phpBB, Discourse
-
-## Installation
+Requires Python 3.10 or newer.
 
 ```bash
-# Clone
 git clone https://github.com/NightzDev/scanme.git
 cd scanme
-
-# Install
-pip install -e .
-
-# Or with dev dependencies (pytest, coverage)
-pip install -e ".[dev]"
+pip install .
 ```
 
-**Requirements:** Python 3.10+
-
-## Usage
-
-### CLI Mode
+## Use
 
 ```bash
-# Port scan (quick — top 100 ports)
-scanme netscan example.com --quick
-
-# Port scan (full range with banners)
-scanme netscan example.com --full
-
-# Port scan (custom range)
-scanme netscan example.com -p 80,443,8080
-
-# Web analysis with subdomain enumeration
+scanme netscan example.com -p 80,443
 scanme webscan example.com --subdomains
-
-# DNS reconnaissance
-scanme dnsscan example.com
-
-# WHOIS + reverse DNS
-scanme recon example.com
-
-# WordPress scanner
-scanme wpscan example.com --enum plugins,users,themes
-
-# Directory bruteforce with extensions
-scanme dirbust example.com -x php,html,txt
-
-# CMS detection
-scanme cmsdetect example.com
-
-# Full scan (all modules)
-scanme fullscan example.com
+scanme                                    # interactive menu
 ```
 
-### Interactive Mode
+| Command | What it does |
+| :--- | :--- |
+| `netscan` | Scans ports, grabs banners and identifies services. Ports 1-1024 by default, `--quick` for 1-100, `--full` for all. |
+| `webscan` | Checks security headers, TLS, WAF and technologies. `--subdomains` also lists subdomains and checks for takeover. |
+| `dnsscan` | Reads DNS records, tests zone transfer and tries common subdomains. |
+| `recon` | Looks up WHOIS, reverse DNS and IP addresses. |
+| `wpscan` | Finds the WordPress version, plugins, users and themes. |
+| `dirbust` | Looks for common directories and files. Accepts `-w wordlist.txt` and `-x php,html`. |
+| `cmsdetect` | Identifies 34 platforms, from WordPress and Shopify to Next.js and Django. |
+| `fullscan` | Runs `cmsdetect`, `netscan`, `webscan`, `dnsscan` and `recon`. |
+
+### Options
+
+These go **before** the command:
 
 ```bash
-# Run without arguments for cyberpunk menu
-scanme
+scanme --output json netscan example.com                     # JSON in the terminal
+scanme --output report webscan example.com                   # saves a JSON file
+scanme --proxy http://127.0.0.1:8080 cmsdetect example.com   # HTTP proxy
+scanme --timeout 5 --concurrency 500 netscan example.com
 ```
 
-### Global Options
+`--proxy` covers web requests only. Port scans, DNS, WHOIS and TLS checks still connect directly, so do not rely on it to hide your address. SOCKS and Tor are not supported.
 
-```bash
-# JSON output (for pipelines)
-scanme netscan example.com --output json
+Run `scanme --help` or `scanme <command> --help` for the rest.
 
-# Save report to file
-scanme webscan example.com --output report
+## Add a scanner
 
-# Through Tor/proxy
-scanme webscan example.com --proxy socks5://127.0.0.1:9050
-
-# Custom timeout and concurrency
-scanme netscan example.com --timeout 5 --concurrency 500
-
-# Verbose / quiet
-scanme dnsscan example.com -v
-scanme netscan example.com -q
-```
-
-## Project Structure
-
-```
-scanme/
-├── pyproject.toml
-├── scanme/
-│   ├── __init__.py          # version
-│   ├── __main__.py          # entry point
-│   ├── cli.py               # argparse + interactive mode
-│   ├── core/
-│   │   ├── engine.py        # AsyncScanEngine base class
-│   │   └── models.py        # ScanTarget, ScanResult, PortInfo, VulnInfo, etc.
-│   ├── modules/
-│   │   ├── netscan.py       # port scan + banner + fingerprint
-│   │   ├── webscan.py       # headers + SSL + WAF + tech + subdomains
-│   │   ├── dnsscan.py       # DNS records + zone transfer + bruteforce
-│   │   ├── recon.py         # WHOIS + reverse DNS
-│   │   ├── wpscan.py        # WordPress scanner
-│   │   ├── dirbust.py       # directory/file bruteforce
-│   │   └── cmsdetect.py     # CMS detection (34 platforms)
-│   ├── ui/
-│   │   └── console.py       # Rich-based cyberpunk UI
-│   └── utils/
-│       └── network.py       # target resolution, validation, port utils
-└── tests/
-    ├── test_cli.py           # 29 tests — parser + flags
-    ├── test_models.py        # 16 tests — data models
-    ├── test_modules.py       # 55 tests — all modules + CMS engine
-    └── test_network.py       # 14 tests — network utils
-```
-
-## Architecture
-
-All scan modules inherit from `AsyncScanEngine` and implement `run(target, ui) -> ScanResult`:
+Each scanner extends `AsyncScanEngine` and implements `run`:
 
 ```python
 from scanme.core.engine import AsyncScanEngine
@@ -162,45 +63,9 @@ class MyScanner(AsyncScanEngine):
 
     async def run(self, target: ScanTarget, ui=None) -> ScanResult:
         result = ScanResult(module=self.name, target=target.host)
-        session = await self.get_session()  # aiohttp with retry + proxy
-        # ... your scan logic ...
+        session = await self.get_session()
+        # your scan here
         return result
 ```
 
-Key design decisions:
-- **Async-first** — `asyncio` + `aiohttp` for high-concurrency I/O
-- **Semaphore-controlled** — configurable concurrency limits per module
-- **Proxy-native** — SOCKS5/HTTP proxy on every request
-- **Retry with backoff** — configurable retry count with exponential backoff
-- **Zero API keys** — works without any external accounts or keys
-
-## Tests
-
-```bash
-# Run all 132 tests
-pytest -v
-
-# With coverage
-pytest --cov=scanme --cov-report=term-missing
-
-# Specific module
-pytest tests/test_modules.py -v
-```
-
-## Legal Disclaimer
-
-ScanMe is intended for **authorized security testing and educational purposes only**.
-
-- Only scan systems you **own** or have **explicit written permission** to test.
-- Unauthorized scanning may violate computer fraud and abuse laws.
-- The authors are not responsible for any misuse of this tool.
-
-See [SECURITY.md](SECURITY.md) for the responsible use policy.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, code guidelines, and how to add new modules.
-
-## License
-
-[MIT](LICENSE) — NightzDev
+[CONTRIBUTING.md](CONTRIBUTING.md) covers setup, tests and how to register it. Released under the [MIT license](LICENSE).

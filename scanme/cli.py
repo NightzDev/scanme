@@ -46,7 +46,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-color", action="store_true", help="Disable colored output")
     parser.add_argument("-v", "--verbose", action="store_true", help="Verbose output (debug logging)")
     parser.add_argument("-q", "--quiet", action="store_true", help="Quiet mode (errors only)")
-    parser.add_argument("--proxy", type=str, default=None, help="Proxy URL (e.g. socks5://127.0.0.1:9050)")
+    parser.add_argument("--proxy", type=str, default=None, help="HTTP proxy for web requests only (e.g. http://127.0.0.1:8080)")
     parser.add_argument(
         "--output", choices=["console", "json", "report"], default="console",
         help="Output format (default: console)",
@@ -295,6 +295,8 @@ def run():
     """Main CLI entry point."""
     parser = build_parser()
     args = parser.parse_args()
+    if args.proxy and not args.proxy.lower().startswith(("http://", "https://")):
+        parser.error("--proxy only supports http:// and https:// proxies")
 
     # Setup logging
     verbose = getattr(args, "verbose", False)

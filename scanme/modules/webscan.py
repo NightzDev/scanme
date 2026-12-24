@@ -127,7 +127,7 @@ class WebScanner(AsyncScanEngine):
 
         try:
             session = await self.get_session()
-            async with session.get(target.url) as resp:
+            async with session.get(target.url, proxy=self.proxy) as resp:
                 headers = dict(resp.headers)
                 result.headers = headers
 
@@ -226,7 +226,7 @@ class WebScanner(AsyncScanEngine):
         """Detect Web Application Firewalls."""
         try:
             session = await self.get_session()
-            async with session.get(target.url) as resp:
+            async with session.get(target.url, proxy=self.proxy) as resp:
                 headers_str = str(resp.headers).lower()
                 body = await resp.text()
                 body_lower = body.lower()
@@ -250,7 +250,7 @@ class WebScanner(AsyncScanEngine):
         """Detect technologies from headers and HTML content."""
         try:
             session = await self.get_session()
-            async with session.get(target.url) as resp:
+            async with session.get(target.url, proxy=self.proxy) as resp:
                 headers_str = str(resp.headers).lower()
                 body = await resp.text()
                 body_lower = body.lower()
@@ -365,7 +365,7 @@ class WebScanner(AsyncScanEngine):
                             # Try to fetch the page and check for error signatures
                             try:
                                 session = await self.get_session()
-                                async with session.get(f"http://{sub.subdomain}", allow_redirects=True) as resp:
+                                async with session.get(f"http://{sub.subdomain}", allow_redirects=True, proxy=self.proxy) as resp:
                                     body = await resp.text()
                                     for sig in takeover_signatures:
                                         if sig.lower() in body.lower():

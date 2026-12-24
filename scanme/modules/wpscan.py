@@ -99,7 +99,7 @@ class WPScanner(AsyncScanEngine):
 
         for url in indicators:
             try:
-                async with session.get(url, allow_redirects=False) as resp:
+                async with session.get(url, allow_redirects=False, proxy=self.proxy) as resp:
                     if resp.status in (200, 301, 302, 403):
                         if ui:
                             ui.success("DETECT", "WordPress detected")
@@ -109,7 +109,7 @@ class WPScanner(AsyncScanEngine):
 
         # Check homepage for wp-content references
         try:
-            async with session.get(base_url) as resp:
+            async with session.get(base_url, proxy=self.proxy) as resp:
                 body = await resp.text()
                 if "wp-content" in body or "wp-includes" in body:
                     if ui:
@@ -132,7 +132,7 @@ class WPScanner(AsyncScanEngine):
 
         # Method 1: Meta generator tag
         try:
-            async with session.get(base_url) as resp:
+            async with session.get(base_url, proxy=self.proxy) as resp:
                 body = await resp.text()
                 match = re.search(
                     r'<meta\s+name="generator"\s+content="WordPress\s+([\d.]+)"',
@@ -146,7 +146,7 @@ class WPScanner(AsyncScanEngine):
         # Method 2: Readme file
         if not version:
             try:
-                async with session.get(f"{base_url}/readme.html") as resp:
+                async with session.get(f"{base_url}/readme.html", proxy=self.proxy) as resp:
                     if resp.status == 200:
                         body = await resp.text()
                         match = re.search(r"Version\s+([\d.]+)", body)
@@ -164,7 +164,7 @@ class WPScanner(AsyncScanEngine):
         # Method 3: RSS feed
         if not version:
             try:
-                async with session.get(f"{base_url}/feed/") as resp:
+                async with session.get(f"{base_url}/feed/", proxy=self.proxy) as resp:
                     if resp.status == 200:
                         body = await resp.text()
                         match = re.search(r"generator>https://wordpress\.org/\?v=([\d.]+)", body)
@@ -196,7 +196,7 @@ class WPScanner(AsyncScanEngine):
             async with self._semaphore:
                 url = f"{base_url}/wp-content/plugins/{plugin}/"
                 try:
-                    async with session.get(url, allow_redirects=False) as resp:
+                    async with session.get(url, allow_redirects=False, proxy=self.proxy) as resp:
                         if resp.status in (200, 301, 302, 403):
                             found_plugins.append(plugin)
                             if ui:
@@ -233,7 +233,7 @@ class WPScanner(AsyncScanEngine):
 
         # Method 1: REST API
         try:
-            async with session.get(f"{base_url}/wp-json/wp/v2/users") as resp:
+            async with session.get(f"{base_url}/wp-json/wp/v2/users", proxy=self.proxy) as resp:
                 if resp.status == 200:
                     data = await resp.json()
                     for user in data:
@@ -261,7 +261,8 @@ class WPScanner(AsyncScanEngine):
             for i in range(1, 11):
                 try:
                     async with session.get(
-                        f"{base_url}/?author={i}", allow_redirects=False
+                        f"{base_url}/?author={i}", allow_redirects=False,
+                        proxy=self.proxy,
                     ) as resp:
                         if resp.status in (301, 302):
                             location = resp.headers.get("Location", "")
@@ -287,7 +288,7 @@ class WPScanner(AsyncScanEngine):
         session = await self.get_session()
 
         try:
-            async with session.get(base_url) as resp:
+            async with session.get(base_url, proxy=self.proxy) as resp:
                 body = await resp.text()
 
                 # Look for theme references in HTML
@@ -302,7 +303,7 @@ class WPScanner(AsyncScanEngine):
                     # Try to read theme's style.css for version info
                     css_url = f"{base_url}/wp-content/themes/{theme}/style.css"
                     try:
-                        async with session.get(css_url) as css_resp:
+                        async with session.get(css_url, proxy=self.proxy) as css_resp:
                             if css_resp.status == 200:
                                 css = await css_resp.text()
                                 ver_match = re.search(r"Version:\s*([\d.]+)", css[:2000])
@@ -348,7 +349,7 @@ class WPScanner(AsyncScanEngine):
 
         for url, title, severity, desc, fix in checks:
             try:
-                async with session.get(url, allow_redirects=False) as resp:
+                async with session.get(url, allow_redirects=False, proxy=self.proxy) as resp:
                     is_vuln = False
                     if title == "XML-RPC enabled":
                         # XML-RPC returns 405 for GET but means it exists
