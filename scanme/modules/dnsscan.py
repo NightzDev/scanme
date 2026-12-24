@@ -5,10 +5,10 @@ from __future__ import annotations
 import asyncio
 import socket
 
-import dns.resolver
-import dns.zone
 import dns.query
 import dns.rdatatype
+import dns.resolver
+import dns.zone
 
 from scanme.core.engine import AsyncScanEngine
 from scanme.core.models import DNSRecord, ScanResult, ScanTarget, SubdomainInfo, VulnInfo

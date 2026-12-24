@@ -6,12 +6,12 @@ import json
 
 from rich.console import Console
 from rich.panel import Panel
+from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 from rich.table import Table
 from rich.text import Text
 from rich.theme import Theme
-from rich.progress import Progress, SpinnerColumn, BarColumn, TextColumn, TimeElapsedColumn
 
-from scanme.core.models import PortInfo, VulnInfo, ScanResult
+from scanme.core.models import PortInfo, ScanResult, VulnInfo
 
 # -- Theme -----------------------------------------------------------------
 

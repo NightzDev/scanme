@@ -16,7 +16,6 @@ from scanme.core.engine import AsyncScanEngine
 from scanme.core.models import ScanResult, ScanTarget
 from scanme.ui.console import CyberConsole
 
-
 # ---------------------------------------------------------------------------
 # Data structures
 # ---------------------------------------------------------------------------

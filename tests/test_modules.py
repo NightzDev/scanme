@@ -1,18 +1,15 @@
 """Smoke tests for scan modules — verifies they instantiate and have correct structure."""
 
-import asyncio
 import pytest
 
 from scanme.core.engine import AsyncScanEngine
-from scanme.core.models import ScanTarget
-from scanme.modules.netscan import NetScanner
-from scanme.modules.webscan import WebScanner
-from scanme.modules.dnsscan import DNSScanner
-from scanme.modules.recon import ReconScanner
-from scanme.modules.wpscan import WPScanner
-from scanme.modules.dirbust import DirBuster
 from scanme.modules.cmsdetect import CMSDetector
-
+from scanme.modules.dirbust import DirBuster
+from scanme.modules.dnsscan import DNSScanner
+from scanme.modules.netscan import NetScanner
+from scanme.modules.recon import ReconScanner
+from scanme.modules.webscan import WebScanner
+from scanme.modules.wpscan import WPScanner
 
 ALL_SCANNERS = [NetScanner, WebScanner, DNSScanner, ReconScanner, WPScanner, DirBuster, CMSDetector]
 
@@ -160,26 +157,26 @@ class TestCMSDetectorSpecifics:
         assert TIER_MULTIPLIERS[CheckTier.DEFINITIVE] > TIER_MULTIPLIERS[CheckTier.WEAK]
 
     def test_match_check_status(self):
-        from scanme.modules.cmsdetect import DetectionCheck, CheckTier, _match_check
+        from scanme.modules.cmsdetect import CheckTier, DetectionCheck, _match_check
         chk = DetectionCheck("/", "status", "200|302", 50, CheckTier.MODERATE)
         assert _match_check(chk, 200, {}, "", {}) is True
         assert _match_check(chk, 302, {}, "", {}) is True
         assert _match_check(chk, 404, {}, "", {}) is False
 
     def test_match_check_body(self):
-        from scanme.modules.cmsdetect import DetectionCheck, CheckTier, _match_check
+        from scanme.modules.cmsdetect import CheckTier, DetectionCheck, _match_check
         chk = DetectionCheck("/", "body", r"WordPress", 90, CheckTier.DEFINITIVE)
         assert _match_check(chk, 200, {}, '<meta generator="WordPress 6.4">', {}) is True
         assert _match_check(chk, 200, {}, "<html>nothing here</html>", {}) is False
 
     def test_match_check_headers(self):
-        from scanme.modules.cmsdetect import DetectionCheck, CheckTier, _match_check
+        from scanme.modules.cmsdetect import CheckTier, DetectionCheck, _match_check
         chk = DetectionCheck("/", "headers", r"X-Powered-By:.*Express", 95, CheckTier.DEFINITIVE)
         assert _match_check(chk, 200, {"X-Powered-By": "Express"}, "", {}) is True
         assert _match_check(chk, 200, {"Server": "nginx"}, "", {}) is False
 
     def test_match_check_cookies(self):
-        from scanme.modules.cmsdetect import DetectionCheck, CheckTier, _match_check
+        from scanme.modules.cmsdetect import CheckTier, DetectionCheck, _match_check
         chk = DetectionCheck("/", "cookies", r"laravel_session", 95, CheckTier.DEFINITIVE)
         assert _match_check(chk, 200, {}, "", {"laravel_session": "abc123"}) is True
         assert _match_check(chk, 200, {}, "", {"PHPSESSID": "xyz"}) is False

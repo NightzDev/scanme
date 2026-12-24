@@ -9,7 +9,11 @@ import ssl
 
 from scanme.core.engine import AsyncScanEngine
 from scanme.core.models import (
-    SSLInfo, ScanResult, ScanTarget, SubdomainInfo, VulnInfo,
+    ScanResult,
+    ScanTarget,
+    SSLInfo,
+    SubdomainInfo,
+    VulnInfo,
 )
 from scanme.ui.console import CyberConsole
 
@@ -393,7 +397,7 @@ class WebScanner(AsyncScanEngine):
                                 if ui:
                                     ui.warning("POSSIBLE", f"{sub.subdomain} -> {cname} (unreachable)")
                             break
-            except (Exception,):
+            except Exception:
                 pass
 
 

@@ -129,7 +129,7 @@ class DirBuster(AsyncScanEngine):
                                         remediation="Remove the file or restrict access.",
                                     ))
                                     break
-                except (Exception,):
+                except Exception:
                     pass
 
         tasks = [_check(url, path) for url, path in urls]

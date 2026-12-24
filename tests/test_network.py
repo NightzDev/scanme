@@ -1,11 +1,11 @@
 """Tests for scanme.utils.network."""
 
 from scanme.utils.network import (
+    PORT_SERVICES,
+    TOP_100_PORTS,
     parse_ports,
     resolve_target,
     validate_target,
-    PORT_SERVICES,
-    TOP_100_PORTS,
 )
 
 

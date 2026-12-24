@@ -1,6 +1,5 @@
 """Tests for scanme.core.models."""
 
-import time
 
 from scanme.core.models import (
     DNSRecord,

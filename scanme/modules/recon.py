@@ -100,7 +100,7 @@ class ReconScanner(AsyncScanEngine):
                 for alias in aliases:
                     ui.info("ALIAS", alias)
 
-        except (socket.herror, socket.gaierror) as e:
+        except (socket.herror, socket.gaierror):
             if ui:
                 ui.info("PTR", f"No reverse DNS for {target.ip}")
 
